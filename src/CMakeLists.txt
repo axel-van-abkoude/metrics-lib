@@ -11,6 +11,9 @@ SET (C_DEPS_SRC
     src/rapl.c
     src/thermal.c
 )
+SET (CUDA_DEPS_SRC
+    src/cuda_bench.cu
+)
 
 # SaC files
 SET (SAC_SRC
@@ -23,6 +26,7 @@ SET (SAC_SRC
     Matmul.sac
     Saxpy.sac
     Inc.sac
+    CudaBench.sac
 )
 
 # For every C source, compile an object file maintaining the right
@@ -43,12 +47,37 @@ FOREACH (name ${C_DEPS_SRC})
         IMPLICIT_DEPENDS C "${src}"
         COMMAND
             ${SAC2C} -Xp -I${CMAKE_CURRENT_SOURCE_DIR}/${dir}
-                    -Xp -I${CMAKE_CURRENT_BINARY_DIR}/${dir}
-                    ${SAC2C_CC_FLAGS}
-                    -v0 -noprelude -cc ccrmod -o "${dst}" "${src}"
+                     -Xp -I${CMAKE_CURRENT_BINARY_DIR}/${dir}
+                     ${SAC2C_CC_FLAGS}
+                     -v0 -noprelude
+                     -cc ccrmod
+                     "${src}" -o "${dst}"
         WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/${dir}"
         COMMENT "Generating ${dst} from ${src} for target ${TARGET}")
 ENDFOREACH ()
+
+FOREACH (name ${CUDA_DEPS_SRC})
+    SET (src "${CMAKE_CURRENT_SOURCE_DIR}/${name}")
+    GET_FILENAME_COMPONENT (dir ${name} DIRECTORY)
+    GET_FILENAME_COMPONENT (dst ${name} NAME_WE)
+    SET (dst "${CMAKE_CURRENT_BINARY_DIR}/${dir}/${dst}${OBJEXT}")
+    # Put the object file in the same location as the source file
+    FILE (MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/${dir}")
+    ADD_CUSTOM_COMMAND (
+        OUTPUT "${dst}"
+        MAIN_DEPENDENCY "${src}"
+        IMPLICIT_DEPENDS C "${src}"
+        COMMAND
+            ${SAC2C} -Xc -I${CMAKE_CURRENT_SOURCE_DIR}/${dir}
+                     -Xc -I${CMAKE_CURRENT_BINARY_DIR}/${dir}
+                     -cc ccrmod
+                     "${src}" -o "${dst}"
+        WORKING_DIRECTORY
+            "${CMAKE_CURRENT_BINARY_DIR}/${dir}"
+        COMMENT "Generating ${dst} for target `${TARGET}'"
+    )
+ENDFOREACH (name)
+
 
 # Make a directory for sac2c output
 FILE (MAKE_DIRECTORY "${DLL_BUILD_DIR}/${TARGET_ENV}/${SBI}")

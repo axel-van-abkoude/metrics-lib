@@ -1,0 +1,25 @@
+/*
+ * Benchmarking using CUDA Events
+ */
+
+class CudaBench;
+external classtype;
+use ControlFlow: { TheControlFlow };
+export all;
+
+external CudaBench cudaBenchInit();
+    #pragma effect TheControlFlow
+    #pragma linkobj "src/cuda_bench.o"
+
+external void cudaBenchStart(CudaBench& cube);
+    #pragma effect TheControlFlow
+    #pragma linkobj "src/cuda_bench.o"
+
+external float cudaBenchStop(CudaBench& cube);
+    #pragma effect TheControlFlow
+    #pragma linkobj "src/cuda_bench.o"
+
+external void cudaBenchDrop(CudaBench cube);
+    #pragma effect TheControlFlow
+    #pragma linkobj "src/cuda_bench.o"
+
