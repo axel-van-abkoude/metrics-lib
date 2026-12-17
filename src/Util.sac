@@ -9,5 +9,7 @@ inline bool <(int l, int r) { return _lt_SxS_(l,r); }
 // Arith
 inline double +(double l, double r) { return _add_SxS_(l,r); }
 inline double *(double l, double r) { return _mul_SxS_(l,r); }
-// Matmul helper
-inline double sum(double[1:shp] arr) { return with {([0] <= iv < shp) : arr[iv];} : fold(+, 0d); }
+inline bool ==(double l, double r) { return _eq_SxS_(l,r); }
+// Function helpers
+inline double sum(double[.] arr) { return with {([0] <= iv < _shape_A_(arr)) : arr[iv];} : fold(+, 0d); }
+inline double[shp] iota(int[.] shp) { return with {(. <= [i] <= .) : _tod_S_(i);} : genarray(shp,0d); }
